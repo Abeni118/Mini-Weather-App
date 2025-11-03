@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+
+  <!-- Boxicons for search icon -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <div class="search">
+      <input type="text" placeholder="Enter city name" spellcheck="false">
+      <button><i class='bx bx-search'></i></button>
+    </div>
+
+    <div class="weather">
+        <img src="./weather-images/weather.png" alt="weather.png" class="weather-icon" height="100px">
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">---</h2>
+
+      <div class="details">
+        <div class="col">
+          <img src="./weather-images/humidity-image.png" alt="humidity">
+          <div>
+            <p class="humidity">-%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+        <div class="col">
+          <img src="./weather-images/wind.png" alt="wind">
+          <div>
+            <p class="wind">- km/h</p>
+            <p>Wind Speed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "fd7a8ce95458e3b55fc72bb89ee988da";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    const searchBox = document.querySelector(".search input");
+    const searchBtn = document.querySelector(".search button");
+    const weatherIcon = document.querySelector(".weather-icon");
+
+    // Fetch and update weather data
+    async function checkWeather(city) {
+      if (!city) {
+        alert("Please enter a city name");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${apiUrl}${city}&appid=${apiKey}`);
+        if (!response.ok) throw new Error("City not found");
+
+        const data = await response.json();
+
+        // Update weather info in the UI
+        document.querySelector(".city").textContent = data.name;
+        document.querySelector(".temp").textContent = Math.round(data.main.temp) + "°C";
+        document.querySelector(".humidity").textContent = data.main.humidity + "%";
+        document.querySelector(".wind").textContent = data.wind.speed + " km/h";
+
+        // Change weather icon based on condition
+        const condition = data.weather[0].main;
+        switch (condition) {
+          case "Clouds":
+            weatherIcon.src = "./weather-images/cloudy.png";
+            break;
+          case "Clear":
+            weatherIcon.src = "./weather-images/sun.png";
+            break;
+          case "Rain":
+            weatherIcon.src = "./weather-images/rainy-day.png";
+            break;
+          case "Mist":
+            weatherIcon.src = "./weather-images/smoke.png";
+            break;
+          default:
+            weatherIcon.src = "./weather-images/weather.png";
+        }
+
+      } catch (error) {
+        alert(error.message);
+        console.error("Error fetching weather:", error);
+      }
+    }
+
+    // Search button click event
+    searchBtn.addEventListener("click", () => {
+      checkWeather(searchBox.value.trim());
+    });
+
+    // Default city on load
+    checkWeather("Addis Ababa");
+  </script>
+</body>
+</html>
